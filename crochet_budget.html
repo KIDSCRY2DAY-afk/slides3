@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',sans-serif; }
+
+  .slide {
+    width:1080px; height:1920px;
+    position:relative; overflow:hidden;
+    display:flex; flex-direction:column;
+    background:#FAF7F2;
+  }
+  .topbar {
+    width:100%; height:80px; background:#1A0E06;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:700; letter-spacing:.14em;
+    text-transform:uppercase; color:#E8D5B8; flex-shrink:0;
+  }
+  .botbar {
+    width:100%; height:80px; background:#1A0E06;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; font-weight:600; color:#E8D5B8;
+    flex-shrink:0; margin-top:auto;
+  }
+  .slide-num {
+    position:absolute; right:56px; bottom:100px;
+    font-size:20px; color:#B08060;
+  }
+  .grid {
+    position:absolute; inset:0;
+    background-image:linear-gradient(rgba(200,90,48,.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(200,90,48,.05) 1px,transparent 1px);
+    background-size:60px 60px;
+  }
+  .deco-tr {
+    position:absolute; top:-140px; right:-140px;
+    width:400px; height:400px; border-radius:50%;
+    background:#EDD8BE; z-index:1;
+  }
+  .deco-bl {
+    position:absolute; bottom:-140px; left:-140px;
+    width:400px; height:400px; border-radius:50%;
+    background:#EDD8BE; z-index:1;
+  }
+  .content { flex:1; padding:32px 56px; position:relative; z-index:2; }
+
+  .tag {
+    display:inline-block; padding:8px 20px; border-radius:4px;
+    font-size:18px; font-weight:800; letter-spacing:.12em;
+    text-transform:uppercase; margin-bottom:22px;
+  }
+  .tag-tc    { background:#C85A30; color:#FDF0EA; }
+  .tag-green { background:#27500A; color:#D4EDAA; }
+  .tag-cream { background:#E8D5B8; color:#1A0E06; }
+  .tag-gold  { background:#C8880A; color:#FFF8E8; }
+
+  .h1  { font-family:'Playfair Display',serif; font-size:86px; line-height:1.05; color:#1A0E06; }
+  .h2  { font-family:'Playfair Display',serif; font-style:italic; font-size:92px; line-height:1.05; color:#C85A30; }
+  .h3  { font-size:56px; font-weight:800; color:#3D2010; line-height:1.1; }
+  .sub { font-size:30px; color:#7A4828; line-height:1.6; }
+  .rule { width:120px; height:4px; background:#C85A30; margin:20px auto; border-radius:2px; }
+
+  /* Item card */
+  .item-card {
+    background:#FFF8F2; border-radius:14px;
+    display:flex; align-items:center; gap:20px;
+    padding:20px 24px; margin-bottom:14px;
+    border:1px solid #E8D5B8; border-left:5px solid #C85A30;
+  }
+  .item-icon { font-size:40px; min-width:52px; text-align:center; }
+  .item-body { flex:1; }
+  .item-title { font-size:28px; font-weight:700; color:#1A0E06; margin-bottom:2px; }
+  .item-desc  { font-size:20px; color:#7A4828; }
+  .item-price {
+    font-size:26px; font-weight:900; color:#C85A30;
+    white-space:nowrap; background:#F5EFE4;
+    border-radius:8px; padding:6px 14px;
+  }
+
+  /* Good/bad card */
+  .good-card {
+    background:#F0FAF0; border-radius:12px;
+    border-left:5px solid #27500A; padding:18px 22px;
+    margin-bottom:12px; border:1px solid #C8E6C0;
+    border-left:5px solid #27500A;
+  }
+  .bad-card {
+    background:#FFF0EE; border-radius:12px;
+    border-left:5px solid #C85A30; padding:18px 22px;
+    margin-bottom:12px; border:1px solid #F5CDB8;
+    border-left:5px solid #C85A30;
+  }
+  .card-label { font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; margin-bottom:4px; }
+  .card-title { font-size:26px; font-weight:700; color:#1A0E06; margin-bottom:2px; }
+  .card-desc  { font-size:20px; color:#7A4828; }
+
+  /* Store row */
+  .store-card {
+    background:#FFF8F2; border-radius:12px;
+    display:flex; align-items:center; gap:18px;
+    padding:18px 22px; margin-bottom:12px;
+    border:1px solid #E8D5B8;
+  }
+  .store-icon { font-size:36px; min-width:46px; }
+  .store-name { font-size:26px; font-weight:700; color:#1A0E06; }
+  .store-tip  { font-size:19px; color:#7A4828; }
+  .store-save {
+    font-size:18px; font-weight:700; color:#27500A;
+    background:#F0FAF0; border-radius:6px;
+    padding:4px 12px; white-space:nowrap;
+    border:1px solid #C8E6C0;
+  }
+
+  /* Total box */
+  .total-box {
+    background:#C85A30; border-radius:14px;
+    padding:26px; text-align:center; margin-top:14px;
+  }
+  .total-label { font-size:20px; font-weight:700; color:#FDF0EA; letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; }
+  .total-val   { font-size:80px; font-weight:900; color:#FFF8F2; line-height:1; }
+  .total-sub   { font-size:22px; color:#F5CDB8; margin-top:6px; }
+
+  /* Tip box */
+  .tip-box {
+    background:#F5EFE4; border-radius:14px;
+    border:2px solid #C85A30; padding:24px;
+    margin-top:14px;
+  }
+  .tip-label { font-size:14px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#C85A30; margin-bottom:6px; }
+  .tip-text  { font-size:24px; color:#3D2010; font-weight:600; }
+</style>
+</head>
+<body>
+
+<!-- ═══ SLIDE 1 — HOOK ═══ -->
+<div class="slide" data-document-role="page" data-label="Hook">
+  <div class="topbar">THE CHEAPEST WAY TO START CROCHETING IN 2026</div>
+  <div class="grid"></div><div class="deco-tr"></div><div class="deco-bl"></div>
+  <div class="content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;">
+    <span class="tag tag-tc">BUDGET GUIDE 💸</span>
+    <div class="h1">Start crocheting</div>
+    <div class="h2">for under</div>
+    <div class="h1" style="margin-bottom:12px;">$15. 🧶</div>
+    <div class="rule"></div>
+    <div class="sub" style="margin:12px 0 28px;">Everything you actually need.<br>Nothing you don't.<br>The exact list — swipe →</div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;">
+      <div style="background:#F5EFE4;border:1px solid #E8D5B8;border-radius:999px;padding:10px 20px;font-size:18px;font-weight:700;color:#C85A30;">🪝 1 hook</div>
+      <div style="background:#F5EFE4;border:1px solid #E8D5B8;border-radius:999px;padding:10px 20px;font-size:18px;font-weight:700;color:#C85A30;">🧶 1 skein</div>
+      <div style="background:#F5EFE4;border:1px solid #E8D5B8;border-radius:999px;padding:10px 20px;font-size:18px;font-weight:700;color:#C85A30;">✂️ scissors</div>
+      <div style="background:#F5EFE4;border:1px solid #E8D5B8;border-radius:999px;padding:10px 20px;font-size:18px;font-weight:700;color:#C85A30;">📖 guide</div>
+    </div>
+
+    <div style="background:#FFF8F2;border-radius:14px;border:2px solid #E8D5B8;padding:28px;width:100%;margin-top:16px;">
+      <div style="font-size:26px;color:#7A4828;margin-bottom:8px;">Most beginners waste money on</div>
+      <div style="font-size:30px;font-weight:800;color:#C85A30;">things they don't need yet.</div>
+      <div style="height:2px;background:#E8D5B8;margin:14px 0;"></div>
+      <div style="font-size:28px;font-weight:700;color:#27500A;">Here's what actually matters. 👇</div>
+    </div>
+  </div>
+  <div class="botbar">@loopwisestudio  ·  loopwise-studio.netlify.app</div>
+  <div class="slide-num">1/6</div>
+</div>
+
+<!-- ═══ SLIDE 2 — THE 4 THINGS YOU NEED ═══ -->
+<div class="slide" data-document-role="page" data-label="What You Need">
+  <div class="topbar">THE 4 THINGS YOU ACTUALLY NEED — NOTHING ELSE</div>
+  <div class="grid"></div><div class="deco-tr"></div>
+  <div class="content">
+    <span class="tag tag-green" style="margin-bottom:20px;">ONLY 4 THINGS ✓</span>
+    <div class="h1" style="margin-bottom:6px;">You only need</div>
+    <div class="h2" style="margin-bottom:6px;">4 things.</div>
+    <div class="h3" style="margin-bottom:20px;">Nothing else.</div>
+    <div class="rule" style="margin:0 0 26px 0;"></div>
+
+    <div class="item-card">
+      <div class="item-icon">🪝</div>
+      <div class="item-body">
+        <div class="item-title">5mm / H-8 crochet hook</div>
+        <div class="item-desc">Aluminium. The perfect size for beginners. Lasts forever.</div>
+      </div>
+      <div class="item-price">$2-4</div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-icon">🧶</div>
+      <div class="item-body">
+        <div class="item-title">1 skein worsted yarn (size 4)</div>
+        <div class="item-desc">Smooth acrylic. Light or cream colour. One skein is enough.</div>
+      </div>
+      <div class="item-price">$4-6</div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-icon">✂️</div>
+      <div class="item-body">
+        <div class="item-title">Small scissors</div>
+        <div class="item-desc">Any pair you already own. Literally any scissors work.</div>
+      </div>
+      <div class="item-price">$0-2</div>
+    </div>
+
+    <div class="item-card" style="border-left-color:#27500A;background:#F0FAF0;border-color:#C8E6C0;">
+      <div class="item-icon">📖</div>
+      <div class="item-body">
+        <div class="item-title">Hook, Line & Stitch guide</div>
+        <div class="item-desc">Maps your first 10 hours. Teaches stitches in the right order.</div>
+      </div>
+      <div class="item-price" style="color:#27500A;background:#EAF5DA;">$9</div>
+    </div>
+
+    <div class="total-box">
+      <div class="total-label">Total to start crocheting</div>
+      <div class="total-val">~$15-21</div>
+      <div class="total-sub">That's it. No other upfront costs needed.</div>
+    </div>
+  </div>
+  <div class="botbar">@loopwisestudio  ·  loopwise-studio.netlify.app</div>
+  <div class="slide-num">2/6</div>
+</div>
+
+<!-- ═══ SLIDE 3 — RIGHT YARN WRONG YARN ═══ -->
+<div class="slide" data-document-role="page" data-label="Right vs Wrong Yarn">
+  <div class="topbar">RIGHT YARN VS WRONG YARN — SAVES YOU MONEY AND FRUSTRATION</div>
+  <div class="grid"></div><div class="deco-tr"></div>
+  <div class="content">
+    <span class="tag tag-tc" style="margin-bottom:20px;">YARN: RIGHT VS WRONG 🧶</span>
+    <div class="h1" style="margin-bottom:6px;">The yarn</div>
+    <div class="h2" style="margin-bottom:6px;">mistake that</div>
+    <div class="h3" style="margin-bottom:20px;">wastes money.</div>
+    <div class="rule" style="margin:0 0 24px 0;"></div>
+
+    <div class="bad-card">
+      <div class="card-label" style="color:#C85A30;">❌  Don't buy these</div>
+      <div class="card-title">Fluffy or fuzzy yarn</div>
+      <div class="card-desc">Can't see your stitches. Impossible to learn on. Wasted money.</div>
+    </div>
+    <div class="bad-card">
+      <div class="card-label" style="color:#C85A30;">❌  Don't buy these</div>
+      <div class="card-title">Dark coloured yarn</div>
+      <div class="card-desc">Stitches disappear in dark colours. You lose count constantly.</div>
+    </div>
+    <div class="bad-card">
+      <div class="card-label" style="color:#C85A30;">❌  Don't buy these</div>
+      <div class="card-title">Thin yarn (size 1-2)</div>
+      <div class="card-desc">Too hard to control. Too slow to see progress. Too frustrating.</div>
+    </div>
+    <div class="bad-card">
+      <div class="card-label" style="color:#C85A30;">❌  Don't buy these</div>
+      <div class="card-title">Splitty acrylic yarn</div>
+      <div class="card-desc">Hook catches every strand. Slows you down. Tangles constantly.</div>
+    </div>
+
+    <div class="good-card" style="margin-top:8px;">
+      <div class="card-label" style="color:#27500A;">✓  Buy THIS instead</div>
+      <div class="card-title">Smooth worsted acrylic — size 4 — light colour</div>
+      <div class="card-desc">$4-6 at Walmart or Amazon. You can see every stitch clearly. Perfect for beginners.</div>
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-label">💡 Pro tip</div>
+      <div class="tip-text">Lion Brand Pound of Love or Red Heart Super Saver in cream or white. Both under $6 and perfect for beginners.</div>
+    </div>
+  </div>
+  <div class="botbar">@loopwisestudio  ·  loopwise-studio.netlify.app</div>
+  <div class="slide-num">3/6</div>
+</div>
+
+<!-- ═══ SLIDE 4 — WHERE TO BUY CHEAPEST ═══ -->
+<div class="slide" data-document-role="page" data-label="Where to Buy">
+  <div class="topbar">WHERE TO BUY — CHEAPEST OPTIONS IN 2026</div>
+  <div class="grid"></div><div class="deco-tr"></div>
+  <div class="content">
+    <span class="tag tag-gold" style="margin-bottom:20px;">WHERE TO BUY 🛒</span>
+    <div class="h1" style="margin-bottom:6px;">Cheapest places</div>
+    <div class="h2" style="margin-bottom:6px;">to buy</div>
+    <div class="h3" style="margin-bottom:20px;">your starter kit.</div>
+    <div class="rule" style="margin:0 0 24px 0;"></div>
+
+    <div class="store-card">
+      <div class="store-icon">🛒</div>
+      <div style="flex:1;">
+        <div class="store-name">Walmart / Target</div>
+        <div class="store-tip">In-store craft section. Hook + yarn together under $10.</div>
+      </div>
+      <div class="store-save">Best overall</div>
+    </div>
+
+    <div class="store-card">
+      <div class="store-icon">📦</div>
+      <div style="flex:1;">
+        <div class="store-name">Amazon</div>
+        <div class="store-tip">Search "5mm crochet hook" and "Lion Brand worsted yarn".</div>
+      </div>
+      <div class="store-save">Fast delivery</div>
+    </div>
+
+    <div class="store-card">
+      <div class="store-icon">💵</div>
+      <div style="flex:1;">
+        <div class="store-name">Dollar Tree</div>
+        <div class="store-tip">Basic scissors, stitch markers, sometimes yarn for $1.25 each.</div>
+      </div>
+      <div class="store-save">Cheapest</div>
+    </div>
+
+    <div class="store-card">
+      <div class="store-icon">♻️</div>
+      <div style="flex:1;">
+        <div class="store-name">Thrift stores</div>
+        <div class="store-tip">Yarn bundles for $1-3. Hooks sometimes included free.</div>
+      </div>
+      <div class="store-save">Hidden gem</div>
+    </div>
+
+    <div class="store-card">
+      <div class="store-icon">🌐</div>
+      <div style="flex:1;">
+        <div class="store-name">AliExpress</div>
+        <div class="store-tip">Hooks from $1-2. Takes 2-3 weeks. Worth the wait.</div>
+      </div>
+      <div class="store-save">Cheapest hook</div>
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-label">💡 Best combination</div>
+      <div class="tip-text">Dollar Tree scissors + Amazon yarn + Walmart hook. Total under $12 and ready in 2 days.</div>
+    </div>
+  </div>
+  <div class="botbar">@loopwisestudio  ·  loopwise-studio.netlify.app</div>
+  <div class="slide-num">4/6</div>
+</div>
+
+<!-- ═══ SLIDE 5 — WHAT NOT TO BUY YET ═══ -->
+<div class="slide" data-document-role="page" data-label="Don't Waste Money">
+  <div class="topbar">DON'T WASTE MONEY ON THESE AS A BEGINNER</div>
+  <div class="grid"></div><div class="deco-tr"></div>
+  <div class="content">
+    <span class="tag tag-tc" style="margin-bottom:20px;">SAVE YOUR MONEY ❌</span>
+    <div class="h1" style="margin-bottom:6px;">Don't waste</div>
+    <div class="h2" style="margin-bottom:6px;">money on</div>
+    <div class="h3" style="margin-bottom:20px;">these. Not yet.</div>
+    <div class="rule" style="margin:0 0 24px 0;"></div>
+
+    <div class="bad-card">
+      <div class="card-label" style="color:#C85A30;">❌  Skip this — $15-40</div>
+      <div class="card-title">Ergonomic or fancy hooks</div>
+      <div class="card-desc">A basic aluminium hook is identical to learn on. Buy these later if you love crocheting.</div>
+    </div>
+
+    <div class="bad-card">
+      <div class="card-label" style="color:#C85A30;">❌  Skip this — $15-30/skein</div>
+      <div class="card-title">Premium wool or mohair yarn</div>
+      <div class="card-desc">Beautiful but terrible for beginners. Splitty, expensive, and too delicate to practice on.</div>
+    </div>
+
+    <div class="bad-card">
+      <div class="card-label" style="color:#C85A30;">❌  Skip this — $25-50</div>
+      <div class="card-title">Full hook sets with every size</div>
+      <div class="card-desc">You need exactly one hook to start. Size 5mm. That's it.</div>
+    </div>
+
+    <div class="bad-card">
+      <div class="card-label" style="color:#C85A30;">❌  Skip this — $8-20</div>
+      <div class="card-title">Stitch marker kits</div>
+      <div class="card-desc">Use bobby pins, safety pins, or a piece of spare yarn. Identical function. Free.</div>
+    </div>
+
+    <div class="bad-card">
+      <div class="card-label" style="color:#C85A30;">❌  Skip this — $20-100</div>
+      <div class="card-title">Online video courses</div>
+      <div class="card-desc">A structured beginner guide for $9 teaches the same content in the right order.</div>
+    </div>
+
+    <div style="background:#F0FAF0;border-radius:14px;border:2px solid #97C459;padding:22px;text-align:center;margin-top:10px;">
+      <div style="font-size:28px;font-weight:800;color:#27500A;">Buy these later — after you fall in love with it.</div>
+      <div style="font-size:22px;color:#3D6010;margin-top:6px;">First prove to yourself you enjoy it. Then invest more.</div>
+    </div>
+  </div>
+  <div class="botbar">@loopwisestudio  ·  loopwise-studio.netlify.app</div>
+  <div class="slide-num">5/6</div>
+</div>
+
+<!-- ═══ SLIDE 6 — THE COMPLETE STARTER KIT ═══ -->
+<div class="slide" data-document-role="page" data-label="Complete Starter Kit">
+  <div class="topbar">THE COMPLETE STARTER KIT — UNDER $21 TOTAL</div>
+  <div class="grid"></div><div class="deco-tr"></div><div class="deco-bl"></div>
+  <div class="content" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+    <span class="tag tag-tc" style="margin-bottom:22px;">YOUR COMPLETE KIT 🧶</span>
+    <div class="h1">Everything</div>
+    <div class="h2">you need.</div>
+    <div class="h3" style="margin-bottom:16px;">Under $21.</div>
+    <div class="rule"></div>
+
+    <div style="width:100%;margin:20px 0;">
+      <div class="item-card" style="text-align:left;">
+        <div class="item-icon">🪝</div>
+        <div class="item-body"><div class="item-title">5mm H-8 hook</div><div class="item-desc">Aluminium · Walmart or Amazon</div></div>
+        <div class="item-price">$3</div>
+      </div>
+      <div class="item-card" style="text-align:left;">
+        <div class="item-icon">🧶</div>
+        <div class="item-body"><div class="item-title">Worsted yarn size 4 — cream</div><div class="item-desc">1 skein · Lion Brand or Red Heart</div></div>
+        <div class="item-price">$5</div>
+      </div>
+      <div class="item-card" style="text-align:left;">
+        <div class="item-icon">✂️</div>
+        <div class="item-body"><div class="item-title">Small scissors</div><div class="item-desc">Any pair you already own</div></div>
+        <div class="item-price">$0</div>
+      </div>
+      <div class="item-card" style="text-align:left;">
+        <div class="item-icon">📍</div>
+        <div class="item-body"><div class="item-title">Stitch markers</div><div class="item-desc">Bobby pins or safety pins</div></div>
+        <div class="item-price">$0</div>
+      </div>
+      <div class="item-card" style="border-left-color:#27500A;background:#F0FAF0;border-color:#C8E6C0;text-align:left;">
+        <div class="item-icon">📖</div>
+        <div class="item-body"><div class="item-title">Hook, Line & Stitch</div><div class="item-desc">Your first 10 hours mapped out · link in bio</div></div>
+        <div class="item-price" style="color:#27500A;background:#EAF5DA;">$9</div>
+      </div>
+    </div>
+
+    <div style="background:#C85A30;border-radius:14px;padding:22px;width:100%;margin-bottom:14px;">
+      <div style="font-size:28px;font-weight:900;color:white;">TOTAL: ~$17</div>
+      <div style="font-size:20px;color:#FDF0EA;margin-top:4px;">Zero excuses. Start this weekend. 🧶</div>
+    </div>
+
+    <div style="background:#F5EFE4;border-radius:12px;border:2px solid #C85A30;padding:18px;width:100%;">
+      <div style="font-size:22px;font-weight:700;color:#27500A;">Use code FIRSTHOOK for 30% off the guide 🌿</div>
+    </div>
+  </div>
+  <div class="botbar">@loopwisestudio  ·  loopwise-studio.netlify.app · $9</div>
+  <div class="slide-num">6/6</div>
+</div>
+
+</body>
+</html>
